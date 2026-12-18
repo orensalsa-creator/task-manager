@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ניהול משימות</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="app-header">
+      <h1>המשימות שלי</h1>
+      <p class="stats" id="stats"></p>
+    </header>
+
+    <form id="task-form" class="task-form" autocomplete="off">
+      <input id="title" type="text" placeholder="מה צריך לעשות?" required maxlength="200">
+      <div class="form-row">
+        <select id="priority" aria-label="עדיפות">
+          <option value="low">עדיפות נמוכה</option>
+          <option value="medium" selected>עדיפות בינונית</option>
+          <option value="high">עדיפות גבוהה</option>
+        </select>
+        <input id="due" type="date" aria-label="תאריך יעד">
+        <input id="category" type="text" placeholder="קטגוריה (לא חובה)" maxlength="40" list="categories">
+        <datalist id="categories"></datalist>
+        <button type="submit" class="btn-primary">הוספה</button>
+      </div>
+    </form>
+
+    <section class="toolbar">
+      <input id="search" type="search" placeholder="חיפוש…" aria-label="חיפוש">
+      <div class="filters" role="tablist">
+        <button data-filter="all" class="active">הכול</button>
+        <button data-filter="active">פתוחות</button>
+        <button data-filter="done">הושלמו</button>
+      </div>
+      <select id="sort" aria-label="מיון">
+        <option value="created">לפי תאריך יצירה</option>
+        <option value="due">לפי תאריך יעד</option>
+        <option value="priority">לפי עדיפות</option>
+      </select>
+    </section>
+
+    <ul id="task-list" class="task-list"></ul>
+    <p id="empty" class="empty" hidden>אין משימות להצגה.</p>
+
+    <footer class="app-footer">
+      <button id="clear-done" class="btn-link">מחיקת משימות שהושלמו</button>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
