@@ -1,55 +1,137 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="he" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ניהול משימות</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <main class="app">
-    <header class="app-header">
-      <h1>המשימות שלי</h1>
-      <p class="stats" id="stats"></p>
-    </header>
-
-    <form id="task-form" class="task-form" autocomplete="off">
-      <input id="title" type="text" placeholder="מה צריך לעשות?" required maxlength="200">
-      <div class="form-row">
-        <select id="priority" aria-label="עדיפות">
-          <option value="low">עדיפות נמוכה</option>
-          <option value="medium" selected>עדיפות בינונית</option>
-          <option value="high">עדיפות גבוהה</option>
-        </select>
-        <input id="due" type="date" aria-label="תאריך יעד">
-        <input id="category" type="text" placeholder="קטגוריה (לא חובה)" maxlength="40" list="categories">
-        <datalist id="categories"></datalist>
-        <button type="submit" class="btn-primary">הוספה</button>
-      </div>
-    </form>
-
-    <section class="toolbar">
-      <input id="search" type="search" placeholder="חיפוש…" aria-label="חיפוש">
-      <div class="filters" role="tablist">
-        <button data-filter="all" class="active">הכול</button>
-        <button data-filter="active">פתוחות</button>
-        <button data-filter="done">הושלמו</button>
-      </div>
-      <select id="sort" aria-label="מיון">
-        <option value="created">לפי תאריך יצירה</option>
-        <option value="due">לפי תאריך יעד</option>
-        <option value="priority">לפי עדיפות</option>
-      </select>
-    </section>
-
-    <ul id="task-list" class="task-list"></ul>
-    <p id="empty" class="empty" hidden>אין משימות להצגה.</p>
-
-    <footer class="app-footer">
-      <button id="clear-done" class="btn-link">מחיקת משימות שהושלמו</button>
-    </footer>
-  </main>
-
-  <script src="app.js"></script>
-</body>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>צעד | המשימות שלי</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f6f7fb;color:#232440;font:16px Arial,sans-serif;margin:0}
+main{width:min(840px,92%);margin:32px auto}
+header,section,article,nav,footer{display:flex;align-items:center;gap:12px}
+header{font-size:25px;font-weight:bold;margin-bottom:30px}
+header b{background:#6246dc;color:white;border-radius:12px;padding:4px 9px}
+small,time{font-size:14px;color:#676881;font-weight:normal}
+header small,nav input,footer button:last-child{margin-right:auto}
+section{position:relative;overflow:hidden;background:#282052;color:white;padding:32px;border-radius:24px;justify-content:space-between}
+svg{position:absolute;left:0;bottom:0;height:100%;max-width:55%}
+section div{z-index:1}
+h1{font-size:32px;margin:0 0 10px}
+progress{display:block;margin-top:18px;accent-color:#a998ff;width:190px;height:10px}
+button,input,select{font:inherit;color:inherit;border:1px solid #dedfeb;border-radius:11px;padding:11px;background:white;min-width:0}
+button{cursor:pointer;border:none}
+button:hover{filter:brightness(.94)}
+.primary{background:#6246dc;color:white;padding:12px 18px;font-weight:bold}
+nav{margin:26px 0 18px;flex-wrap:wrap;gap:6px}
+nav input{width:170px}
+nav button{background:transparent;color:#595976}
+nav [aria-pressed=true]{background:#e8e4ff;color:#5432c1}
+article{background:white;margin:10px 0;padding:15px;border-radius:16px;border:1px solid #ebebf4}
+article button{text-align:right;overflow-wrap:anywhere;flex:1;padding:5px;font-weight:bold;font-size:17px}
+article input{width:22px;height:22px;accent-color:#6551dc;cursor:pointer;flex:none}
+article input:checked+button{text-decoration:line-through;color:#88899b}
+span{padding:6px 11px;border-radius:20px;font-size:13px;background:#e0f6ee;color:#12634f}
+.medium{background:#fff2d9;color:#86520a}
+.high{background:#ffe5eb;color:#aa314e}
+dialog{width:min(420px,94%);border:none;border-radius:20px;color:inherit;padding:25px}
+dialog::backdrop{background:#201a4680}
+label>*{display:block;width:100%;margin:7px 0 20px}
+#remove{color:#ac2446}
+p{text-align:center;padding:35px;color:#656583}
+@media(max-width:650px){nav input{order:5;width:100%}nav{justify-content:space-between}nav button,.primary{padding:10px}section{padding:22px}h1{font-size:25px}article{gap:6px;padding:10px}time{font-size:12px}span{padding:5px}progress{width:135px}}
+</style>
+<main>
+<header><b>✓</b> צעד <small id="day"></small></header>
+<section>
+<div><h1>המשימות שלי</h1><output></output><progress></progress></div>
+<svg viewBox="0 0 360 180" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+<circle cx="125" cy="87" r="59" fill="#ffca89"/>
+<path fill="#5744aa" d="M0 78Q60 92 117 141Q215 48 360 180H0"/>
+<path fill="#9684ff" d="M0 162Q83 142 173 89Q213 64 320 180H0"/>
+<path fill="#45358d" d="M0 98Q75 105 161 153L256 180H0"/>
+<path fill="none" stroke="#ffedcd" stroke-width="6" d="M81 181C224 147 111 130 181 86"/>
+<path stroke="white" stroke-width="3" d="M182 88V29"/>
+<path fill="#ff7994" d="M184 29l43 12-43 12"/>
+<path fill="white" d="M49 24l3 9 9 3-9 3-3 9-3-9-9-3 9-3M261 52l2 7 7 2-7 2-2 7-2-7-7-2 7-2"/>
+</svg>
+</section>
+<nav><button class="primary" id="add">＋ משימה חדשה</button><button data-filter="all">הכול</button><button data-filter="open">פתוחות</button><button data-filter="done">הושלמו</button><input type="search" placeholder="חיפוש משימה…" aria-label="חיפוש"></nav>
+<div id="list"></div>
+<dialog><form>
+<h2></h2>
+<label>שם המשימה<input id="task" required maxlength="160" pattern=".*\S.*" autofocus></label>
+<label>תאריך יעד<input id="due" type="date"></label>
+<label>עדיפות<select id="priority"><option value="medium">בינונית</option><option value="high">גבוהה</option><option value="low">נמוכה</option></select></label>
+<footer><button class="primary">שמירה</button><button type="button" id="cancel">ביטול</button><button type="button" id="remove">מחיקה</button></footer>
+</form></dialog>
+</main>
+<script>
+const $=s=>document.querySelector(s), dialog=$('dialog'), search=$('[type=search]')
+const key='step.tasks.v1'
+let tasks=[], filter='all', editing
+try {tasks=JSON.parse(localStorage.getItem(key)||'[]')} catch {alert('לא ניתן לקרוא את המשימות השמורות')}
+$('#day').textContent=new Date().toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'})
+function save(){
+  try { localStorage.setItem(key,JSON.stringify(tasks)) }
+  catch {alert('השמירה נכשלה. השינויים זמינים רק עד רענון הדף')}
+  render()
+}
+function edit(item){
+  editing=item
+  $('h2').textContent=item?'עריכת משימה':'משימה חדשה'
+  $('#task').value=item?.title||''
+  $('#due').value=item?.due||''
+  $('#priority').value=item?.priority||'medium'
+  $('#remove').hidden=!item
+  dialog.showModal()
+}
+function render(){
+  const done=tasks.filter(t=>t.done).length
+  $('output').textContent=tasks.length?done+' מתוך '+tasks.length+' משימות הושלמו':'מה נרצה להספיק היום?'
+  $('progress').value=done/(tasks.length||1)
+  document.querySelectorAll('[data-filter]').forEach(b=>{
+    b.setAttribute('aria-pressed',b.dataset.filter===filter)
+    b.onclick=()=>{filter=b.dataset.filter;render()}
+  })
+  const list=$('#list')
+  list.replaceChildren()
+  for(const item of tasks){
+    if(filter!=='all' && item.done!==(filter==='done')) continue
+    if(!item.title.toLowerCase().includes(search.value.trim().toLowerCase())) continue
+    const row=document.createElement('article')
+    row.innerHTML='<input type="checkbox"><button title="עריכת משימה"></button><time></time><span></span>'
+    const [check,title,date,badge]=row.children
+    check.checked=item.done
+    check.setAttribute('aria-label','השלמה של '+item.title)
+    check.onchange=()=>{item.done=check.checked;save()}
+    title.textContent=item.title
+    title.onclick=()=>edit(item)
+    date.textContent=item.due.split('-').reverse().join('.')
+    badge.className=item.priority
+    badge.textContent={high:'גבוהה',medium:'בינונית',low:'נמוכה'}[item.priority]
+    list.append(row)
+  }
+  if(!list.childElementCount) list.innerHTML=tasks.length?'<p>אין משימות שמתאימות לסינון</p>':'<p>כדי להתחיל, לחצו על ״משימה חדשה״</p>'
+}
+$('#add').onclick=()=>edit(null)
+$('#cancel').onclick=()=>dialog.close()
+$('#remove').onclick=()=>{
+  if(confirm('למחוק את המשימה?')){
+    tasks=tasks.filter(t=>t!==editing)
+    dialog.close()
+    save()
+  }
+}
+$('form').onsubmit=e=>{
+  e.preventDefault()
+  const data={title:$('#task').value.trim(),due:$('#due').value,priority:$('#priority').value}
+  if(editing) Object.assign(editing,data)
+  else tasks.unshift({...data,done:false})
+  filter='all'
+  search.value=''
+  dialog.close()
+  save()
+}
+search.oninput=render
+render()
+</script>
 </html>
